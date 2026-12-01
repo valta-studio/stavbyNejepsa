@@ -42,14 +42,16 @@ build webu. Typy dokumentů:
 
 - `project` — realizace (`src/data/projects.ts`)
 - `technology` — používané technologie (`src/data/technologies.ts`)
+- `certificate` — certifikáty na stránce O nás (`src/data/certificates.ts`)
 - `homePage` — singleton, sekce „Proč si vybrat naši firmu“ (`src/data/homepage.ts`)
 - `aboutPage` — singleton, texty stránky O nás (`src/data/aboutPage.ts`)
 - `extraServicesPage` — singleton, stránka Doplňkové služby (`src/data/extraServices.ts`)
 - `siteSettings` — singleton, kontakty, sídlo, IČO/DIČ a sociální sítě (`src/data/site.ts`)
 
 U všeho kromě realizací platí: dokud dokument (nebo pole) v CMS není vyplněný, použije se
-výchozí obsah natvrdo v `src/data/` — web tedy funguje i s prázdným datasetem. Služby
-(`src/data/services.ts`) a certifikáty zůstávají jen v kódu.
+výchozí obsah natvrdo v `src/data/` — web tedy funguje i s prázdným datasetem. Certifikáty
+nejsou v `seed.json` (skeny se musí nahrát ručně v Studiu); dokud žádný není, zobrazují se
+lokální skeny ze `src/assets/certificates`. Služby (`src/data/services.ts`) zůstávají jen v kódu.
 
 - Schéma realizace: `studio/schemaTypes/project.ts`. Seznamy kategorií a technologií v něm
   odpovídají `src/data/services.ts` a dokumentům `technology` — při změně upravit na obou místech.

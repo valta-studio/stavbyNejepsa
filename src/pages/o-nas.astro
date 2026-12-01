@@ -66,25 +66,45 @@ import { aboutPage } from '../data/aboutPage';
     </p>
     <div class="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
       {
-        certificates.map((cert) => (
-          <a href={cert.image.src} target="_blank" rel="noopener" class="group block">
+        certificates.map((cert) => {
+          const img = cert.image;
+          return (
+          <a
+            href={typeof img === 'string' ? `${img}?fit=max&auto=format` : img.src}
+            target="_blank"
+            rel="noopener"
+            class="group block"
+          >
             <div class="relative aspect-[3/4] w-full overflow-hidden border border-grafit/10 bg-smrk p-4 transition-colors duration-200 group-hover:border-grafit/30">
-              <Image
-                src={cert.image}
-                alt={cert.alt}
-                class="h-full w-full object-contain"
-                widths={[480, 800]}
-                sizes="(min-width: 640px) 33vw, 50vw"
-                loading="lazy"
-                decoding="async"
-              />
+              {typeof img === 'string' ? (
+                <img
+                  src={`${img}?w=800&fit=max&auto=format`}
+                  srcset={[480, 800].map((w) => `${img}?w=${w}&fit=max&auto=format ${w}w`).join(', ')}
+                  sizes="(min-width: 640px) 33vw, 50vw"
+                  alt={cert.alt}
+                  class="h-full w-full object-contain"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <Image
+                  src={img}
+                  alt={cert.alt}
+                  class="h-full w-full object-contain"
+                  widths={[480, 800]}
+                  sizes="(min-width: 640px) 33vw, 50vw"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
             </div>
             <p class="mt-3 text-xs font-medium uppercase tracking-[0.15em] text-grafika">
               {cert.brand} · {cert.year}
             </p>
             <p class="mt-1 text-sm font-semibold text-grafit">{cert.title}</p>
           </a>
-        ))
+          );
+        })
       }
     </div>
     <div class="mt-12">

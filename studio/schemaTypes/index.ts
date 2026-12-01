@@ -1,11 +1,20 @@
 import {project} from './project'
 import {technology} from './technology'
+import {certificate} from './certificate'
 import {homePage} from './homePage'
 import {aboutPage} from './aboutPage'
 import {extraServicesPage} from './extraServicesPage'
 import {siteSettings} from './siteSettings'
 
-export const schemaTypes = [project, technology, homePage, aboutPage, extraServicesPage, siteSettings]
+export const schemaTypes = [
+  project,
+  technology,
+  certificate,
+  homePage,
+  aboutPage,
+  extraServicesPage,
+  siteSettings,
+]
 
 // Singletony — jediný dokument s pevným ID, editují se přes vlastní strukturu v sanity.config.ts.
 export const singletons = [

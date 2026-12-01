@@ -1,5 +1,7 @@
-// Skutečné certifikáty a osvědčení firmy — staženo z původního webu (sekce „Naše certifikáty").
+// Certifikáty se spravují v Sanity (dokument `certificate`). Dokud v datasetu žádné nejsou,
+// použijí se výchozí skeny níže — staženo z původního webu (sekce „Naše certifikáty").
 import type { ImageMetadata } from 'astro';
+import { sanityFetch } from '../lib/sanity';
 
 import cemix from '../assets/certificates/certifikat-cemix-etics.jpg';
 import ruukki from '../assets/certificates/certifikat-ruukki-strechy.jpg';
@@ -12,14 +14,15 @@ import rigipsDrevostavby from '../assets/certificates/certifikat-rigips-drevosta
 import porotherm from '../assets/certificates/certifikat-porotherm-zdivo.jpg';
 
 export interface Certificate {
-  image: ImageMetadata;
+  /** Lokální sken (ImageMetadata), nebo URL obrázku ze Sanity CDN. */
+  image: ImageMetadata | string;
   brand: string;
   title: string;
   year: string;
   alt: string;
 }
 
-export const certificates: Certificate[] = [
+const defaults: Certificate[] = [
   {
     image: cemix,
     brand: 'Cemix',
@@ -84,3 +87,27 @@ export const certificates: Certificate[] = [
     alt: 'Certifikát Porotherm (Wienerberger) o absolvování školení Jednovrstvé zdivo a jeho správné provedení včetně finální povrchové úpravy',
   },
 ];
+
+interface RawCertificate {
+  image: string;
+  brand: string;
+  title: string;
+  year: string;
+  alt?: string;
+}
+
+const query = `*[_type == "certificate" && defined(image.asset)]
+  | order(coalesce(order, 999) asc, year desc) {
+  "image": image.asset->url,
+  brand,
+  title,
+  year,
+  alt
+}`;
+
+const fromSanity = await sanityFetch<RawCertificate[]>(query);
+
+export const certificates: Certificate[] =
+  fromSanity.length > 0
+    ? fromSanity.map((c) => ({ ...c, alt: c.alt ?? `${c.brand} — ${c.title}` }))
+    : defaults;
