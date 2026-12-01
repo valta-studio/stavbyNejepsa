@@ -1,4 +1,6 @@
-// Zrcadlí budoucí Sanity dokument `technology`.
+// Technologie se spravují v Sanity (dokument `technology`). Dokud v datasetu žádné nejsou,
+// použijí se výchozí data níže — po naplnění CMS mají dokumenty přednost.
+import { sanityFetch } from '../lib/sanity';
 
 export interface Technology {
   slug: string;
@@ -9,7 +11,7 @@ export interface Technology {
   category: 'technologie-domu' | 'materialy';
 }
 
-export const technologies: Technology[] = [
+const defaults: Technology[] = [
   {
     slug: 'rekuperace',
     name: 'Rekuperace',
@@ -119,6 +121,20 @@ export const technologies: Technology[] = [
     category: 'materialy',
   },
 ];
+
+const query = `*[_type == "technology" && defined(slug.current)]
+  | order(coalesce(order, 999) asc, name asc) {
+  "slug": slug.current,
+  name,
+  "partner": coalesce(partner, ""),
+  description,
+  usedFor,
+  category
+}`;
+
+const fromSanity = await sanityFetch<Technology[]>(query);
+
+export const technologies: Technology[] = fromSanity.length > 0 ? fromSanity : defaults;
 
 export function getTechnology(slug: string): Technology | undefined {
   return technologies.find((t) => t.slug === slug);

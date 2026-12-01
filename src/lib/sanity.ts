@@ -9,3 +9,11 @@ export async function sanityFetch<T>(query: string): Promise<T> {
   if (!res.ok) throw new Error(`Sanity: ${res.status} ${await res.text()}`);
   return (await res.json()).result;
 }
+
+// Víceodstavcová textová pole v CMS: odstavce se oddělují prázdným řádkem.
+export function splitParagraphs(text: string): string[] {
+  return text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}

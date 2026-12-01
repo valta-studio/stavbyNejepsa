@@ -36,12 +36,23 @@ textem ztmavena — přesně podle pokynu v projektovém kontextu (ověřit 4,5:
 
 ## Struktura obsahu
 
-**Realizace** se spravují v Sanity Studiu (`studio/`, jediný typ dokumentu `project`) a web si je
-stahuje při buildu (`src/lib/sanity.ts` → `src/data/projects.ts`). Po publikování změny v Studiu
-je proto potřeba nový build webu. Služby, technologie a kontakty zůstávají v `src/data/`.
+Obsah se spravuje v Sanity Studiu (`studio/`) a web si ho stahuje při buildu
+(`src/lib/sanity.ts` → `src/data/*`). Po publikování změny v Studiu je proto potřeba nový
+build webu. Typy dokumentů:
 
-- Schéma: `studio/schemaTypes/project.ts`. Seznamy kategorií a technologií v něm odpovídají
-  `src/data/services.ts` a `src/data/technologies.ts` — při změně upravit na obou místech.
+- `project` — realizace (`src/data/projects.ts`)
+- `technology` — používané technologie (`src/data/technologies.ts`)
+- `homePage` — singleton, sekce „Proč si vybrat naši firmu“ (`src/data/homepage.ts`)
+- `aboutPage` — singleton, texty stránky O nás (`src/data/aboutPage.ts`)
+- `extraServicesPage` — singleton, stránka Doplňkové služby (`src/data/extraServices.ts`)
+- `siteSettings` — singleton, kontakty, sídlo, IČO/DIČ a sociální sítě (`src/data/site.ts`)
+
+U všeho kromě realizací platí: dokud dokument (nebo pole) v CMS není vyplněný, použije se
+výchozí obsah natvrdo v `src/data/` — web tedy funguje i s prázdným datasetem. Služby
+(`src/data/services.ts`) a certifikáty zůstávají jen v kódu.
+
+- Schéma realizace: `studio/schemaTypes/project.ts`. Seznamy kategorií a technologií v něm
+  odpovídají `src/data/services.ts` a dokumentům `technology` — při změně upravit na obou místech.
 - Fotky: dokud realizace nemá fotku nahranou v Sanity, použije se lokální ze `src/assets/photos`
   (`project-<slug>`, `gallery-<slug>-<n>`).
 - Video: `public/videos/<slug>.mp4` (mimo CMS).

@@ -1,5 +1,16 @@
+// Kontakty a firemní údaje se spravují v Sanity (singleton `siteSettings`).
+// Výchozí hodnoty níže se použijí, dokud pole není v CMS vyplněné.
+import { sanityFetch } from '../lib/sanity';
+
+export interface Contact {
+  name: string;
+  role?: string;
+  phone: string;
+  email: string;
+}
+
 // Kontaktní údaje převzaty z https://www.stavbynejepsa.cz/kontakt
-export const site = {
+const defaults = {
   name: 'Stavby Nejepsa s.r.o.',
   shortName: 'Stavby Nejepsa',
   claim: 'Kompletní realizace staveb, rekonstrukce a střechy',
@@ -21,14 +32,7 @@ export const site = {
   },
 };
 
-export interface Contact {
-  name: string;
-  role?: string;
-  phone: string;
-  email: string;
-}
-
-export const contacts: Contact[] = [
+const defaultContacts: Contact[] = [
   {
     name: 'Jaroslav Nejepsa',
     role: 'Jednatel',
@@ -42,5 +46,40 @@ export const contacts: Contact[] = [
     email: 'marekbeno@stavbynejepsa.cz',
   },
 ];
+
+interface SiteSettings {
+  phone?: string;
+  email?: string;
+  instagramUrl?: string;
+  facebookUrl?: string;
+  ico?: string;
+  dic?: string;
+  address?: { street?: string; city?: string; zip?: string };
+  contacts?: { name: string; role?: string; phone: string; email: string }[];
+}
+
+const cms = await sanityFetch<SiteSettings | null>(
+  `*[_id == "siteSettings"][0]{phone, email, instagramUrl, facebookUrl, ico, dic, address{street, city, zip}, contacts[]{name, role, phone, email}}`,
+);
+
+export const site = {
+  ...defaults,
+  phone: cms?.phone ?? defaults.phone,
+  email: cms?.email ?? defaults.email,
+  instagramUrl: cms?.instagramUrl ?? defaults.instagramUrl,
+  facebookUrl: cms?.facebookUrl ?? defaults.facebookUrl,
+  ico: cms?.ico ?? defaults.ico,
+  dic: cms?.dic ?? defaults.dic,
+  address: {
+    street: cms?.address?.street ?? defaults.address.street,
+    city: cms?.address?.city ?? defaults.address.city,
+    zip: cms?.address?.zip ?? defaults.address.zip,
+  },
+};
+
+export const contacts: Contact[] =
+  cms?.contacts && cms.contacts.length > 0
+    ? cms.contacts.map((c) => ({ ...c, role: c.role ?? undefined }))
+    : defaultContacts;
 
 export const tel = (phone: string) => `tel:${phone.replace(/\s/g, '')}`;

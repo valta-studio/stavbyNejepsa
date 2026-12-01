@@ -14,7 +14,8 @@ const categories = [
   {title: 'Provětrávané fasády', value: 'provetravane-fasady'},
 ]
 
-// Technologie = `slug` z src/data/technologies.ts.
+// Technologie = `slug` dokumentů `technology` (výchozí obsah v src/data/technologies.ts).
+// Při přidání technologie v Studiu doplnit i sem, aby šla vybrat u realizace.
 const technologies = [
   {title: 'Rekuperace', value: 'rekuperace'},
   {title: 'Podomítkové boxy', value: 'podomitkove-boxy'},

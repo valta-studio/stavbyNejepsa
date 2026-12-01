@@ -3020,5 +3020,345 @@
         ]
       }
     ]
+  },
+  {
+    "_id": "technology-rekuperace",
+    "_type": "technology",
+    "name": "Rekuperace",
+    "slug": {
+      "_type": "slug",
+      "current": "rekuperace"
+    },
+    "category": "technologie-domu",
+    "partner": "Centrální i decentrální jednotky",
+    "usedFor": "Novostavby i rekonstrukce",
+    "description": "Využitím kombinace centrálních a decentrálních jednotek zajistí systémy rekuperace účinnou regulaci teploty a kvality vzduchu v celé budově. Čerstvý vzduch bez otevírání oken — a bez zbytečných tepelných ztrát.",
+    "order": 1
+  },
+  {
+    "_id": "technology-podomitkove-boxy",
+    "_type": "technology",
+    "name": "Podomítkové boxy",
+    "slug": {
+      "_type": "slug",
+      "current": "podomitkove-boxy"
+    },
+    "category": "technologie-domu",
+    "partner": "Climax · motory Somfy",
+    "usedFor": "Žaluzie a rolety",
+    "description": "Pro žaluzie a rolety používáme podomítkové boxy Climax s motory Somfy. Jsou navrženy tak, aby byla jejich instalace jednoduchá, a zároveň jsou pozoruhodně odolné — vydrží dlouhá léta. Po omítnutí z fasády nic nevyčnívá.",
+    "order": 2
+  },
+  {
+    "_id": "technology-tepelna-cerpadla",
+    "_type": "technology",
+    "name": "Tepelná čerpadla",
+    "slug": {
+      "_type": "slug",
+      "current": "tepelna-cerpadla"
+    },
+    "category": "technologie-domu",
+    "partner": "LG — modely typu Split",
+    "usedFor": "Vytápění a ohřev vody",
+    "description": "Jsme hrdí na to, že nabízíme ta nejlepší řešení v oblasti vytápění. U tepelných čerpadel proto používáme pouze nejnovější jednotky LG, především modely typu Split — úsporný provoz po celý rok.",
+    "order": 3
+  },
+  {
+    "_id": "technology-klimatizace",
+    "_type": "technology",
+    "name": "Klimatizace",
+    "slug": {
+      "_type": "slug",
+      "current": "klimatizace"
+    },
+    "category": "technologie-domu",
+    "partner": "Jednotky LG",
+    "usedFor": "Chlazení interiéru",
+    "description": "S jednotkami LG, které používáme, se můžete spolehnout na pohodlí v každém ročním období — aniž byste museli obětovat náklady na energie.",
+    "order": 4
+  },
+  {
+    "_id": "technology-fotovoltaika",
+    "_type": "technology",
+    "name": "Fotovoltaika",
+    "slug": {
+      "_type": "slug",
+      "current": "fotovoltaika"
+    },
+    "category": "technologie-domu",
+    "partner": "Návrh, výpočet a instalace",
+    "usedFor": "Výroba vlastní energie",
+    "description": "Výroba čisté a obnovitelné energie se stala nedílnou součástí moderní domácnosti. Zajistíme výpočet i instalaci fotovoltaických panelů na míru vaší spotřebě — od návrhu po připojení.",
+    "order": 5
+  },
+  {
+    "_id": "technology-brousene-cihly",
+    "_type": "technology",
+    "name": "Broušené cihelné bloky",
+    "slug": {
+      "_type": "slug",
+      "current": "brousene-cihly"
+    },
+    "category": "materialy",
+    "partner": "Dodavatel zdiva",
+    "usedFor": "Zděné rodinné domy",
+    "description": "Přesné broušené cihly zděné na tenkovrstvou maltu nebo pěnu. Rychlá a přesná výstavba s výbornými tepelnými parametry.",
+    "order": 6
+  },
+  {
+    "_id": "technology-kvh-bsh",
+    "_type": "technology",
+    "name": "Konstrukční dřevo KVH / BSH",
+    "slug": {
+      "_type": "slug",
+      "current": "kvh-bsh"
+    },
+    "category": "materialy",
+    "partner": "Dodavatel řeziva",
+    "usedFor": "Dřevostavby, krovy",
+    "description": "Certifikované sušené konstrukční dřevo pro dřevostavby, krovy a pohledové konstrukce. Tvarová stálost a garantovaná pevnost.",
+    "order": 7
+  },
+  {
+    "_id": "technology-pvc-folie",
+    "_type": "technology",
+    "name": "Hydroizolační PVC fólie",
+    "slug": {
+      "_type": "slug",
+      "current": "pvc-folie"
+    },
+    "category": "materialy",
+    "partner": "Systémový výrobce",
+    "usedFor": "Ploché střechy",
+    "description": "Fóliové hydroizolace plochých střech s životností přes 30 let. Jsme proškolení aplikátoři s materiálovou zárukou výrobce.",
+    "order": 8
+  },
+  {
+    "_id": "technology-betonova-taska",
+    "_type": "technology",
+    "name": "Betonová střešní krytina",
+    "slug": {
+      "_type": "slug",
+      "current": "betonova-taska"
+    },
+    "category": "materialy",
+    "partner": "Výrobce krytin",
+    "usedFor": "Šikmé střechy",
+    "description": "Betonové tašky s dlouhou životností a kompletním systémem doplňků — hřebenáče, prostupy, sněhové zábrany.",
+    "order": 9
+  },
+  {
+    "_id": "technology-etics",
+    "_type": "technology",
+    "name": "Zateplovací systém ETICS",
+    "slug": {
+      "_type": "slug",
+      "current": "etics"
+    },
+    "category": "materialy",
+    "partner": "Systémový výrobce",
+    "usedFor": "Zateplení fasád",
+    "description": "Certifikovaný kontaktní zateplovací systém — polystyren nebo minerální vata, systémové lišty a omítky.",
+    "order": 10
+  },
+  {
+    "_id": "technology-cementovlaknite-desky",
+    "_type": "technology",
+    "name": "Cementovláknité fasádní desky",
+    "slug": {
+      "_type": "slug",
+      "current": "cementovlaknite-desky"
+    },
+    "category": "materialy",
+    "partner": "Výrobce desek",
+    "usedFor": "Provětrávané fasády",
+    "description": "Velkoformátové desky pro provětrávané fasády. Odolné, barevně stálé, s minimální údržbou.",
+    "order": 11
+  },
+  {
+    "_id": "technology-spadove-kliny",
+    "_type": "technology",
+    "name": "Spádové izolační klíny",
+    "slug": {
+      "_type": "slug",
+      "current": "spadove-kliny"
+    },
+    "category": "materialy",
+    "partner": "Výrobce izolací",
+    "usedFor": "Ploché střechy",
+    "description": "Spádové vrstvy plochých střech z EPS klínů — nízká hmotnost, přesný spád k vpustím bez mokrých procesů.",
+    "order": 12
+  },
+  {
+    "_id": "homePage",
+    "_type": "homePage",
+    "whyUs": [
+      {
+        "_type": "item",
+        "_key": "whyus01",
+        "title": "Rodinná firma",
+        "text": "Stavbu vede majitel, ne anonymní dispečink. Jste v kontaktu s člověkem, který za dílo ručí jménem."
+      },
+      {
+        "_type": "item",
+        "_key": "whyus02",
+        "title": "Vlastní lidé",
+        "text": "Tesaři, zedníci i pokrývači jsou naši kmenoví pracovníci. Nepřeprodáváme zakázky dál."
+      },
+      {
+        "_type": "item",
+        "_key": "whyus03",
+        "title": "Spolupráce s architekty",
+        "text": "Úzce spolupracujeme s architekty a projektanty. Jejich návrh dotáhneme do detailu a technická řešení s nimi ladíme ještě před začátkem stavby."
+      },
+      {
+        "_type": "item",
+        "_key": "whyus04",
+        "title": "Proškolení na technologie",
+        "text": "Používáme jen technologie, na které máme školení a certifikace od výrobců. Každý systém montujeme přesně podle jeho technologického předpisu."
+      },
+      {
+        "_type": "item",
+        "_key": "whyus05",
+        "title": "Prověřené materiály",
+        "text": "Stavíme ze systémů renomovaných výrobců. Jako certifikovaní aplikátoři na vás přenášíme jejich systémové záruky."
+      },
+      {
+        "_type": "item",
+        "_key": "whyus06",
+        "title": "Jeden stavbyvedoucí",
+        "text": "Celou zakázku má na starosti jeden člověk, který koordinuje všechny profese. Máte jeden kontakt od zahájení až po předání."
+      },
+      {
+        "_type": "item",
+        "_key": "whyus07",
+        "title": "Rozpočet předem",
+        "text": "Položkový rozpočet a harmonogram dostanete před podpisem smlouvy. Vícepráce jen po odsouhlasení."
+      },
+      {
+        "_type": "item",
+        "_key": "whyus08",
+        "title": "Záruka a servis",
+        "text": "Za svou prací stojíme i po předání. Na případné reklamace reagujeme rychle a ke stavbě se rádi vrátíme i po letech."
+      }
+    ]
+  },
+  {
+    "_id": "aboutPage",
+    "_type": "aboutPage",
+    "heroTitle": "Rodinná stavební firma",
+    "heroText": "Stavbu převezmeme kompletně na klíč, nebo jako subdodavatel s plnou odpovědností za svou část. Za každou zakázkou stojí konkrétní lidé — a výsledky si můžete prohlédnout v našich realizacích.",
+    "profileHeading": "Jednatel společnosti",
+    "profileText": "Ke stavění mě přivedla rodina — a stejný přístup držíme dodnes. Každou stavbu vedeme tak, jako bychom ji stavěli pro sebe: poctivé detaily, prověřené materiály a slovo, které platí.\n\nNa stavbě potkáte naše kmenové lidi, ne anonymní subdodávky. Proto si za výsledkem stojíme jménem firmy i jménem rodiny.",
+    "stats": [
+      {
+        "_type": "stat",
+        "_key": "stat01",
+        "value": "15+",
+        "label": "let zkušeností na stavbách všeho druhu"
+      },
+      {
+        "_type": "stat",
+        "_key": "stat02",
+        "value": "100+",
+        "label": "dokončených zakázek — domy, střechy, fasády"
+      },
+      {
+        "_type": "stat",
+        "_key": "stat03",
+        "value": "2",
+        "label": "pobočky pro rychlý dojezd na stavbu"
+      }
+    ]
+  },
+  {
+    "_id": "extraServicesPage",
+    "_type": "extraServicesPage",
+    "intro": "Jsme hrdí na to, že můžeme nabídnout další služby, které nám umožňují dosáhnout pro naše klienty těch nejlepších výsledků.",
+    "services": [
+      {
+        "_type": "service",
+        "_key": "svc01",
+        "name": "Projektování",
+        "text": "Kompletní stavební a montážní práce zajišťujeme „na klíč“, popřípadě formou dokončení, kterou si určí sám investor. Prioritou je pro nás spokojenost zákazníka ve všech oblastech stavby.\n\nCenovou úroveň a kvalitu práce zajišťujeme pomocí úzké spolupráce s dodavateli materiálů. Do té spadají školení a přednášky, a to například při použití moderních stavebních technologií. I díky tomu vám můžeme garantovat 100% spokojenost s veškerou naší prací.\n\nNa trhu působíme už více než 20 let. Za tu dobu jsme nasbírali zkušenosti v oblastech rekonstrukcí rodinných domů a bytových jednotek, výstavby rodinných domů, SDK konstrukcí, výroby a montáže dřevostaveb, projektové činnosti a financování."
+      },
+      {
+        "_type": "service",
+        "_key": "svc02",
+        "name": "Vyřízení Nová zelená úsporám",
+        "text": "Zprostředkujeme vám dotaci z programu Nová zelená úsporám, a to včetně odborného posudku, projektové dokumentace a energetického posudku.\n\nPoskytneme vám energeticko-ekonomické studie, projektové dokumentace, energetické audity a jednání se Státním fondem životního prostředí. Dále i projekční a poradenskou činnost, analýzy, kontroly a vyhotovení všech potřebných dokumentů."
+      },
+      {
+        "_type": "service",
+        "_key": "svc03",
+        "name": "Stavební povolení",
+        "text": "Při cestě za vlastním bydlením vám chceme být co největší oporou. Proto vám ulehčíme i běhání po úřadech při zajišťování stavebního povolení či ohlášení stavby.\n\nVyřízení povolení stavby svěřte nám, vy svůj čas věnujte důležitějším věcem. Služba Vyřízení povolení stavby v sobě kombinuje tyto kroky:",
+        "steps": [
+          {
+            "_type": "step",
+            "_key": "step01",
+            "title": "Příprava",
+            "items": [
+              "prověříme, zda je na daném pozemku možné stavět",
+              "projednáme stavební záměr s úřady",
+              "prověříme regulativy a možnosti výstavby pro daný pozemek",
+              "zajistíme podklady pro projektanta ke zpracování koordinační situace (nezahrnuje geodetické podklady)",
+              "zjistíme úřady požadovaný rozsah dokumentace a případných doplňkových projektů dle dostupných informací",
+              "zjistíme rozsah potřebných vyjádření, dokladů, souhlasů a stanovisek požadovaných stavebním (nebo jiným) úřadem k příslušnému druhu řízení"
+            ]
+          },
+          {
+            "_type": "step",
+            "_key": "step02",
+            "title": "Vyřízení povolení stavby",
+            "items": [
+              "podáme žádosti nezbytné k povolení stavby",
+              "obstaráme doklady, vyjádření a závazná stanoviska dle příkazní smlouvy",
+              "zajistíme výpis z katastru (doklad o vlastnictví), snímek pozemkové mapy, seznam vlastníků sousedních parcel a staveb na nich",
+              "sjednáme napojení domu a pozemku na inženýrské sítě",
+              "předáme vám všechny dokumenty včetně cedule „Stavba povolena“"
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "service",
+        "_key": "svc04",
+        "name": "Financování",
+        "text": "Nabízíme vám komplexní řešení financování od A do Z.\n\nDíky spolupráci s experty na trhu hypoték vám zajistíme nejvýhodnější financování přesně na míru. Kromě samotné výstavby rodinného domu do něj zahrneme i pozemek a vybavení. Hypoteční úvěr si můžete sjednat u různých bank."
+      }
+    ]
+  },
+  {
+    "_id": "siteSettings",
+    "_type": "siteSettings",
+    "phone": "+420 604 482 935",
+    "email": "nejepsa@stavbynejepsa.cz",
+    "contacts": [
+      {
+        "_type": "contact",
+        "_key": "contact01",
+        "name": "Jaroslav Nejepsa",
+        "role": "Jednatel",
+        "phone": "+420 604 482 935",
+        "email": "nejepsa@stavbynejepsa.cz"
+      },
+      {
+        "_type": "contact",
+        "_key": "contact02",
+        "name": "Marek Beňo",
+        "phone": "+420 605 033 627",
+        "email": "marekbeno@stavbynejepsa.cz"
+      }
+    ],
+    "address": {
+      "street": "Ke Strouze 118",
+      "city": "Vonoklasy",
+      "zip": "252 28"
+    },
+    "ico": "18013392",
+    "dic": "CZ18013392",
+    "facebookUrl": "https://www.facebook.com/StavbyNejepsa",
+    "instagramUrl": "https://www.instagram.com/stavby_nejepsa_sro/"
   }
 ]
