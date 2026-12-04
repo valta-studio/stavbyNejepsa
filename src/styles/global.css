@@ -142,6 +142,18 @@ body {
 /* Text loga: do 100 px scrollu platí původní barvy stránky (.logo-text-original),
    pak se prolne do blend vrstvy (.logo-text-blend), která se barví podle podkladu.
    Třídu logo-scrolled přepíná skript v Header.astro. */
+
+/* Dokud blend text není potřeba, celá blend vrstva se nevykresluje — fixní prvek
+   s mix-blend-mode jinak v Safari nutí překreslovat stránku při každém snímku scrollu.
+   Zpoždění visibility při schování nechá doběhnout fade-out textu. */
+.logo-blend-layer {
+  visibility: hidden;
+  transition: visibility 0s 0.25s;
+}
+html.logo-scrolled .logo-blend-layer {
+  visibility: visible;
+  transition-delay: 0s;
+}
 .logo-text-original,
 .logo-text-blend {
   transition: opacity 0.25s ease;

@@ -40,9 +40,13 @@ const groups = services
   vůči tlačítku Menu (60 px) přes mt-2.5 shodně v obou vrstvách. Prvních 100 px scrollu
   je blend text skrytý a platí původní barvy ve spodní vrstvě (třída logo-scrolled na
   <html> přepíná opacity, viz global.css).
+
+  Safari: blending fixní vrstvy se scrollovaným obsahem brzdí scroll celé stránky.
+  Vrstva proto nesmí být širší než samotný text (žádné inset-x-0) a dokud není
+  potřeba, je celá skrytá přes visibility (.logo-blend-layer v global.css).
 -->
-<div aria-hidden="true" class="pointer-events-none fixed inset-x-0 top-0 z-50 mix-blend-difference">
-  <div class="mx-5 mt-2.5 flex items-center gap-3 lg:mx-8">
+<div aria-hidden="true" class="logo-blend-layer pointer-events-none fixed left-5 top-0 z-50 mix-blend-difference will-change-transform lg:left-8">
+  <div class="mt-2.5 flex items-center gap-3">
     <LogoMark class="invisible h-10 w-auto shrink-0" />
     <span class="logo-text-blend text-papir">
       <span class="block text-xl font-bold uppercase leading-none tracking-tight">Stavby</span>

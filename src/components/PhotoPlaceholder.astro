@@ -45,7 +45,7 @@ const imgClass = eager ? 'relative h-full w-full object-cover' : 'h-full w-full 
 {
   src ? (
     <div class={wrapper}>
-      {placeholderImg && <div class="absolute inset-0 scale-110 bg-cover bg-center blur-2xl" style={`background-image: url(${placeholderImg})`} aria-hidden="true" />}
+      {placeholderImg && <div class="lqip-blur absolute inset-0 scale-110 bg-cover bg-center blur-2xl" style={`background-image: url(${placeholderImg})`} aria-hidden="true" />}
       <img
         src={cdn(1344)}
         srcset={widths.map((w) => `${cdn(w)} ${w}w`).join(', ')}
@@ -59,7 +59,7 @@ const imgClass = eager ? 'relative h-full w-full object-cover' : 'h-full w-full 
     </div>
   ) : photo ? (
     <div class={wrapper}>
-      {placeholderImg && <div class="absolute inset-0 scale-110 bg-cover bg-center blur-2xl" style={`background-image: url(${placeholderImg})`} aria-hidden="true" />}
+      {placeholderImg && <div class="lqip-blur absolute inset-0 scale-110 bg-cover bg-center blur-2xl" style={`background-image: url(${placeholderImg})`} aria-hidden="true" />}
       <Image
         src={photo}
         alt={label}
@@ -91,5 +91,16 @@ const imgClass = eager ? 'relative h-full w-full object-cover' : 'h-full w-full 
       img.addEventListener('load', reveal, { once: true });
       img.addEventListener('error', reveal, { once: true });
     }
+  }
+
+  // Fullscreen rozmazaný LQIP podklad po načtení fotky odstranit — vrstva s blur()
+  // jinak zůstává v kompozici pod neprůhlednou fotkou a v Safari brzdí scroll.
+  // Při chybě načtení zůstává jako podklad.
+  for (const lqip of document.querySelectorAll('.lqip-blur')) {
+    const img = lqip.parentElement?.querySelector('img');
+    if (!img) continue;
+    const drop = () => lqip.remove();
+    if (img.complete && img.naturalWidth > 0) drop();
+    else img.addEventListener('load', drop, { once: true });
   }
 </script>
