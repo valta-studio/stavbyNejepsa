@@ -1,6 +1,8 @@
 import {project} from './project'
 import {technology} from './technology'
 import {certificate} from './certificate'
+import {supplier} from './supplier'
+import {award} from './award'
 import {homePage} from './homePage'
 import {aboutPage} from './aboutPage'
 import {extraServicesPage} from './extraServicesPage'
@@ -10,6 +12,8 @@ export const schemaTypes = [
   project,
   technology,
   certificate,
+  supplier,
+  award,
   homePage,
   aboutPage,
   extraServicesPage,

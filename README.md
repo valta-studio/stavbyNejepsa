@@ -43,6 +43,8 @@ build webu. Typy dokumentů:
 - `project` — realizace (`src/data/projects.ts`)
 - `technology` — používané technologie (`src/data/technologies.ts`)
 - `certificate` — certifikáty na stránce O nás (`src/data/certificates.ts`)
+- `supplier` — dodavatelé s logy na stránce O nás (`src/data/suppliers.ts`)
+- `award` — ocenění na stránce O nás (`src/data/awards.ts`; výchozí položky jsou zástupné)
 - `homePage` — singleton, sekce „Proč si vybrat naši firmu“ (`src/data/homepage.ts`)
 - `aboutPage` — singleton, texty stránky O nás (`src/data/aboutPage.ts`)
 - `extraServicesPage` — singleton, stránka Doplňkové služby (`src/data/extraServices.ts`)

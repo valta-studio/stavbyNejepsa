@@ -21,6 +21,8 @@ export default defineConfig({
             S.documentTypeListItem('project').title('Realizace'),
             S.documentTypeListItem('technology').title('Technologie'),
             S.documentTypeListItem('certificate').title('Certifikáty'),
+            S.documentTypeListItem('supplier').title('Dodavatelé'),
+            S.documentTypeListItem('award').title('Ocenění'),
             S.divider(),
             // Singletony — dokument má pevné ID shodné s názvem typu.
             ...singletons.map((s) =>

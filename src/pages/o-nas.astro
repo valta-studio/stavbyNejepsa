@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import BackButton from '../components/BackButton.astro';
 import SectionLabel from '../components/SectionLabel.astro';
@@ -9,6 +9,27 @@ import CtaSection from '../components/CtaSection.astro';
 import { site } from '../data/site';
 import { certificates } from '../data/certificates';
 import { aboutPage } from '../data/aboutPage';
+import { suppliers } from '../data/suppliers';
+import { awards } from '../data/awards';
+
+// Ocenění: náhled do řádku + velká verze diplomu pro modal (lokální obrázek i Sanity URL).
+const awardItems = await Promise.all(
+  awards.map(async (a) => {
+    if (!a.image) return { ...a, thumb: undefined, full: undefined };
+    if (typeof a.image === 'string') {
+      return {
+        ...a,
+        thumb: `${a.image}?w=320&fit=max&auto=format`,
+        full: `${a.image}?w=1600&fit=max&auto=format`,
+      };
+    }
+    const [thumb, full] = await Promise.all([
+      getImage({ src: a.image, width: 320 }),
+      getImage({ src: a.image, width: 1600 }),
+    ]);
+    return { ...a, thumb: thumb.src, full: full.src };
+  }),
+);
 ---
 
 <Layout
@@ -112,5 +133,184 @@ import { aboutPage } from '../data/aboutPage';
     </div>
   </section>
 
+  <!-- Dodavatelé — logo wall -->
+  <section class="bg-smrk">
+    <div class="mx-auto max-w-7xl px-5 py-24 lg:px-8">
+      <SectionLabel>Partneři</SectionLabel>
+      <h2 class="mt-3 text-h2 font-bold">Dodavatelé</h2>
+      <p class="mt-4 max-w-2xl text-body text-grafika">
+        Stavíme ze systémů ověřených výrobců, se kterými dlouhodobě spolupracujeme — materiál
+        odebíráme přímo nebo přes jejich autorizované distributory.
+      </p>
+      <ul class="mt-12 grid grid-cols-2 gap-px border border-grafit/10 bg-grafit/10 sm:grid-cols-3 lg:grid-cols-5">
+        {
+          suppliers.map((s) => {
+            const Tag = s.url ? 'a' : 'div';
+            return (
+              <li class="bg-smrk">
+                <Tag
+                  href={s.url}
+                  target={s.url ? '_blank' : undefined}
+                  rel={s.url ? 'noopener' : undefined}
+                  class="group flex aspect-[3/2] items-center justify-center p-6 transition-colors duration-200 hover:bg-papir lg:p-8"
+                >
+                  {s.logo ? (
+                    <img
+                      src={`${s.logo}?h=160&fit=max&auto=format`}
+                      alt={s.name}
+                      class="max-h-14 w-auto max-w-full object-contain opacity-70 grayscale transition duration-200 group-hover:opacity-100 group-hover:grayscale-0"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <span class="text-center text-lg font-bold uppercase tracking-[0.06em] text-grafika transition-colors duration-200 group-hover:text-grafit sm:text-xl">
+                      {s.name}
+                    </span>
+                  )}
+                </Tag>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Ocenění -->
+  <section class="mx-auto max-w-7xl px-5 py-24 lg:px-8">
+    <SectionLabel>Uznání</SectionLabel>
+    <h2 class="mt-3 text-h2 font-bold">Ocenění</h2>
+    <ol class="mt-12 border-b border-grafit/15">
+      {
+        awardItems.map((a) => {
+          const body = (
+            <>
+              <span class="text-3xl font-light tabular-nums text-zluta-dark lg:text-4xl">{a.year}</span>
+              <div>
+                <h3 class="text-xl font-bold transition-colors duration-200 group-hover:text-zluta-dark">{a.title}</h3>
+                <p class="mt-1 text-xs font-semibold uppercase tracking-[0.15em] text-grafika">{a.issuer}</p>
+                {a.description && <p class="mt-3 max-w-2xl text-sm leading-relaxed text-grafika">{a.description}</p>}
+              </div>
+            </>
+          );
+          const row =
+            'grid w-full gap-4 py-8 text-left sm:grid-cols-[8rem_1fr] lg:grid-cols-[10rem_1fr_auto] lg:items-center lg:gap-10';
+          return (
+            <li class="border-t border-grafit/15">
+              {a.full ? (
+                <button
+                  type="button"
+                  class={`group cursor-zoom-in ${row}`}
+                  aria-haspopup="dialog"
+                  data-award-src={a.full}
+                  data-award-title={a.title}
+                  data-award-meta={`${a.issuer} · ${a.year}`}
+                >
+                  {body}
+                  <span class="flex items-center gap-4 sm:col-start-2 lg:col-start-auto">
+                    <img
+                      src={a.thumb}
+                      alt=""
+                      class="h-24 w-auto max-w-40 border border-grafit/10 bg-papir object-contain p-1.5 shadow-[4px_4px_0_0_var(--color-zluta)] transition-all duration-200 ease-out group-hover:translate-x-[4px] group-hover:translate-y-[4px] group-hover:shadow-[0_0_0_0_var(--color-zluta)]"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span class="text-xs font-semibold uppercase tracking-[0.15em] text-grafika transition-colors duration-200 group-hover:text-grafit lg:hidden">
+                      Zobrazit diplom
+                    </span>
+                  </span>
+                </button>
+              ) : (
+                <div class={row}>{body}</div>
+              )}
+            </li>
+          );
+        })
+      }
+    </ol>
+  </section>
+
+  <!-- Modal s diplomem ocenění (jeden společný, plní ho skript níže) -->
+  <dialog
+    id="award-dialog"
+    class="award-dialog m-auto max-h-[92dvh] w-[min(92vw,56rem)] overflow-hidden bg-papir p-0 text-grafit backdrop:bg-grafit/80"
+    aria-labelledby="award-dialog-title"
+  >
+    <div class="flex max-h-[92dvh] flex-col">
+      <div class="flex items-start justify-between gap-6 border-b border-grafit/10 py-4 pl-6 pr-3">
+        <div>
+          <p id="award-dialog-meta" class="text-xs font-semibold uppercase tracking-[0.15em] text-grafika"></p>
+          <h2 id="award-dialog-title" class="mt-1 text-lg font-bold"></h2>
+        </div>
+        <button
+          type="button"
+          data-award-close
+          class="shrink-0 p-3 text-grafit transition-colors hover:text-zluta-dark"
+          aria-label="Zavřít"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <div class="min-h-0 flex-1 overflow-auto bg-smrk p-4 sm:p-6">
+        <img id="award-dialog-img" src="" alt="" class="mx-auto max-h-[74dvh] w-auto object-contain" />
+      </div>
+    </div>
+  </dialog>
+
   <CtaSection />
 </Layout>
+
+<style>
+  .award-dialog[open] {
+    animation: award-in 220ms ease-out;
+  }
+  .award-dialog[open]::backdrop {
+    animation: award-fade 220ms ease-out;
+  }
+  @keyframes award-in {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+  @keyframes award-fade {
+    from { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .award-dialog[open],
+    .award-dialog[open]::backdrop {
+      animation: none;
+    }
+  }
+  :global(html:has(.award-dialog[open])) {
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById('award-dialog') as HTMLDialogElement | null;
+  const img = document.getElementById('award-dialog-img') as HTMLImageElement | null;
+  const title = document.getElementById('award-dialog-title');
+  const meta = document.getElementById('award-dialog-meta');
+
+  if (dialog && img && title && meta) {
+    document.querySelectorAll<HTMLButtonElement>('[data-award-src]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const { awardSrc = '', awardTitle = '', awardMeta = '' } = btn.dataset;
+        img.src = awardSrc;
+        img.alt = `Diplom: ${awardTitle}`;
+        title.textContent = awardTitle;
+        meta.textContent = awardMeta;
+        dialog.showModal();
+      });
+    });
+
+    dialog.querySelector('[data-award-close]')?.addEventListener('click', () => dialog.close());
+    // Klik mimo obsah (na zatmavené pozadí) modal zavře.
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      img.removeAttribute('src');
+    });
+  }
+</script>
