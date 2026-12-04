@@ -64,24 +64,46 @@ const filters = [
   const cards = document.querySelectorAll<HTMLElement>('#project-grid > a');
   const noResults = document.getElementById('no-results');
 
+  const matches = (card: HTMLElement, filter: string) =>
+    filter === 'vse' || (card.dataset.categories ?? '').split(' ').includes(filter);
+
+  function applyFilter(filter: string) {
+    buttons.forEach((b) => {
+      const active = b.dataset.filter === filter;
+      b.setAttribute('aria-pressed', String(active));
+      b.classList.toggle('bg-zluta', active);
+      b.classList.toggle('border-zluta', active);
+      b.classList.toggle('border-grafit/20', !active);
+    });
+    let visible = 0;
+    cards.forEach((card) => {
+      const show = matches(card, filter);
+      card.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+    noResults?.classList.toggle('hidden', visible > 0);
+  }
+
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const filter = btn.dataset.filter ?? 'vse';
-      buttons.forEach((b) => {
-        const active = b === btn;
-        b.setAttribute('aria-pressed', String(active));
-        b.classList.toggle('bg-zluta', active);
-        b.classList.toggle('border-zluta', active);
-        b.classList.toggle('border-grafit/20', !active);
-      });
-      let visible = 0;
-      cards.forEach((card) => {
-        const categories = (card.dataset.categories ?? '').split(' ');
-        const show = filter === 'vse' || categories.includes(filter);
-        card.classList.toggle('hidden', !show);
-        if (show) visible++;
-      });
-      noResults?.classList.toggle('hidden', visible > 0);
+      applyFilter(filter);
+      // Filtr do URL (bez nového záznamu v historii) — odkaz jde sdílet a přežije reload.
+      const url = new URL(location.href);
+      if (filter === 'vse') url.searchParams.delete('kategorie');
+      else url.searchParams.set('kategorie', filter);
+      history.replaceState(history.state, '', url);
     });
   });
+
+  // Předvybraný filtr z odkazu (např. /realizace?kategorie=fasady ze stránky služby).
+  // Použije se jen pokud filtr existuje a obsahuje aspoň jednu realizaci, jinak zůstane „Vše“.
+  const initial = new URLSearchParams(location.search).get('kategorie');
+  if (
+    initial &&
+    [...buttons].some((b) => b.dataset.filter === initial) &&
+    [...cards].some((card) => matches(card, initial))
+  ) {
+    applyFilter(initial);
+  }
 </script>

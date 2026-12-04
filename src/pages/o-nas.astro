@@ -1,5 +1,6 @@
 ---
 import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import Layout from '../layouts/Layout.astro';
 import BackButton from '../components/BackButton.astro';
 import SectionLabel from '../components/SectionLabel.astro';
@@ -12,22 +13,35 @@ import { aboutPage } from '../data/aboutPage';
 import { suppliers } from '../data/suppliers';
 import { awards } from '../data/awards';
 
-// Ocenění: náhled do řádku + velká verze diplomu pro modal (lokální obrázek i Sanity URL).
+// Velká verze obrázku pro lightbox (modal) + rozměry, aby skeleton měl správný poměr stran
+// ještě před stažením. Funguje pro lokální obrázek (ImageMetadata) i URL ze Sanity CDN.
+type ImageSource = ImageMetadata | string;
+async function lightboxImage(image: ImageSource, width?: number, height?: number) {
+  if (typeof image === 'string') {
+    return { src: `${image}?w=1600&fit=max&auto=format`, width: width ?? 3, height: height ?? 4 };
+  }
+  const full = await getImage({ src: image, width: 1600 });
+  return { src: full.src, width: image.width, height: image.height };
+}
+
+// Loga dodavatelů: šířka podle poměru stran tak, aby každé logo mělo zhruba stejnou plochu
+// (široké nápisy jinak působí drobně a kompaktní značky přerostle).
+const logoWidth = ({ width, height }: { width: number; height: number }) =>
+  Math.round(Math.sqrt((width / height) * 3400));
+
+const certificateItems = await Promise.all(
+  certificates.map(async (c) => ({ ...c, full: await lightboxImage(c.image, c.width, c.height) })),
+);
+
+// Ocenění: náhled do řádku + velká verze diplomu pro modal.
 const awardItems = await Promise.all(
   awards.map(async (a) => {
     if (!a.image) return { ...a, thumb: undefined, full: undefined };
-    if (typeof a.image === 'string') {
-      return {
-        ...a,
-        thumb: `${a.image}?w=320&fit=max&auto=format`,
-        full: `${a.image}?w=1600&fit=max&auto=format`,
-      };
-    }
-    const [thumb, full] = await Promise.all([
-      getImage({ src: a.image, width: 320 }),
-      getImage({ src: a.image, width: 1600 }),
-    ]);
-    return { ...a, thumb: thumb.src, full: full.src };
+    const thumb =
+      typeof a.image === 'string'
+        ? `${a.image}?w=320&fit=max&auto=format`
+        : (await getImage({ src: a.image, width: 320 })).src;
+    return { ...a, thumb, full: await lightboxImage(a.image, a.width, a.height) };
   }),
 );
 ---
@@ -87,14 +101,21 @@ const awardItems = await Promise.all(
     </p>
     <div class="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
       {
-        certificates.map((cert) => {
+        certificateItems.map((cert) => {
           const img = cert.image;
           return (
           <a
-            href={typeof img === 'string' ? `${img}?fit=max&auto=format` : img.src}
+            href={cert.full.src}
             target="_blank"
             rel="noopener"
-            class="group block"
+            class="group block cursor-zoom-in"
+            aria-haspopup="dialog"
+            data-lightbox-src={cert.full.src}
+            data-lightbox-width={cert.full.width}
+            data-lightbox-height={cert.full.height}
+            data-lightbox-title={cert.title}
+            data-lightbox-meta={`${cert.brand} · ${cert.year}`}
+            data-lightbox-alt={cert.alt}
           >
             <div class="relative aspect-[3/4] w-full overflow-hidden border border-grafit/10 bg-smrk p-4 transition-colors duration-200 group-hover:border-grafit/30">
               {typeof img === 'string' ? (
@@ -156,9 +177,12 @@ const awardItems = await Promise.all(
                 >
                   {s.logo ? (
                     <img
-                      src={`${s.logo}?h=160&fit=max&auto=format`}
+                      src={s.logo.src.startsWith('https://cdn.sanity.io') ? `${s.logo.src}?h=160&fit=max&auto=format` : s.logo.src}
                       alt={s.name}
-                      class="max-h-14 w-auto max-w-full object-contain opacity-70 grayscale transition duration-200 group-hover:opacity-100 group-hover:grayscale-0"
+                      width={s.logo.width}
+                      height={s.logo.height}
+                      style={`width: ${logoWidth(s.logo)}px`}
+                      class="supplier-logo h-auto max-w-full"
                       loading="lazy"
                       decoding="async"
                     />
@@ -198,13 +222,18 @@ const awardItems = await Promise.all(
           return (
             <li class="border-t border-grafit/15">
               {a.full ? (
-                <button
-                  type="button"
+                <a
+                  href={a.full.src}
+                  target="_blank"
+                  rel="noopener"
                   class={`group cursor-zoom-in ${row}`}
                   aria-haspopup="dialog"
-                  data-award-src={a.full}
-                  data-award-title={a.title}
-                  data-award-meta={`${a.issuer} · ${a.year}`}
+                  data-lightbox-src={a.full.src}
+                  data-lightbox-width={a.full.width}
+                  data-lightbox-height={a.full.height}
+                  data-lightbox-title={a.title}
+                  data-lightbox-meta={`${a.issuer} · ${a.year}`}
+                  data-lightbox-alt={`Diplom: ${a.title}`}
                 >
                   {body}
                   <span class="flex items-center gap-4 sm:col-start-2 lg:col-start-auto">
@@ -219,7 +248,7 @@ const awardItems = await Promise.all(
                       Zobrazit diplom
                     </span>
                   </span>
-                </button>
+                </a>
               ) : (
                 <div class={row}>{body}</div>
               )}
@@ -230,21 +259,21 @@ const awardItems = await Promise.all(
     </ol>
   </section>
 
-  <!-- Modal s diplomem ocenění (jeden společný, plní ho skript níže) -->
+  <!-- Lightbox: detail certifikátu / diplomu ocenění (jeden společný, plní ho skript níže) -->
   <dialog
-    id="award-dialog"
-    class="award-dialog m-auto max-h-[92dvh] w-[min(92vw,56rem)] overflow-hidden bg-papir p-0 text-grafit backdrop:bg-grafit/80"
-    aria-labelledby="award-dialog-title"
+    id="lightbox"
+    class="lightbox m-auto max-h-[92dvh] w-[min(92vw,56rem)] overflow-hidden bg-papir p-0 text-grafit backdrop:bg-grafit/80"
+    aria-labelledby="lightbox-title"
   >
     <div class="flex max-h-[92dvh] flex-col">
       <div class="flex items-start justify-between gap-6 border-b border-grafit/10 py-4 pl-6 pr-3">
         <div>
-          <p id="award-dialog-meta" class="text-xs font-semibold uppercase tracking-[0.15em] text-grafika"></p>
-          <h2 id="award-dialog-title" class="mt-1 text-lg font-bold"></h2>
+          <p id="lightbox-meta" class="text-xs font-semibold uppercase tracking-[0.15em] text-grafika"></p>
+          <h2 id="lightbox-title" class="mt-1 text-lg font-bold"></h2>
         </div>
         <button
           type="button"
-          data-award-close
+          data-lightbox-close
           class="shrink-0 p-3 text-grafit transition-colors hover:text-zluta-dark"
           aria-label="Zavřít"
         >
@@ -254,7 +283,10 @@ const awardItems = await Promise.all(
         </button>
       </div>
       <div class="min-h-0 flex-1 overflow-auto bg-smrk p-4 sm:p-6">
-        <img id="award-dialog-img" src="" alt="" class="mx-auto max-h-[74dvh] w-auto object-contain" />
+        <!-- Rámeček má poměr stran obrázku (nastaví skript) → skeleton drží tvar, než se diplom stáhne -->
+        <div id="lightbox-frame" class="img-skeleton relative mx-auto overflow-hidden">
+          <img id="lightbox-img" alt="" class="h-full w-full object-contain" />
+        </div>
       </div>
     </div>
   </dialog>
@@ -263,54 +295,87 @@ const awardItems = await Promise.all(
 </Layout>
 
 <style>
-  .award-dialog[open] {
-    animation: award-in 220ms ease-out;
+  /* Loga dodavatelů v klidu jednotně šedá (filtr drží čitelná i světlá loga, např. žlutý Somfy),
+     po najetí v původních barvách. */
+  .supplier-logo {
+    filter: grayscale(1) brightness(0.7) contrast(1.4);
+    opacity: 0.8;
+    transition: filter 0.2s ease, opacity 0.2s ease;
   }
-  .award-dialog[open]::backdrop {
-    animation: award-fade 220ms ease-out;
+  :global(.group:hover) .supplier-logo,
+  :global(.group:focus-visible) .supplier-logo {
+    filter: none;
+    opacity: 1;
   }
-  @keyframes award-in {
+  .lightbox[open] {
+    animation: lightbox-in 220ms ease-out;
+  }
+  .lightbox[open]::backdrop {
+    animation: lightbox-fade 220ms ease-out;
+  }
+  @keyframes lightbox-in {
     from { opacity: 0; transform: translateY(12px); }
   }
-  @keyframes award-fade {
+  @keyframes lightbox-fade {
     from { opacity: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .award-dialog[open],
-    .award-dialog[open]::backdrop {
+    .lightbox[open],
+    .lightbox[open]::backdrop {
       animation: none;
     }
   }
-  :global(html:has(.award-dialog[open])) {
+  :global(html:has(.lightbox[open])) {
     overflow: hidden;
   }
 </style>
 
 <script>
-  const dialog = document.getElementById('award-dialog') as HTMLDialogElement | null;
-  const img = document.getElementById('award-dialog-img') as HTMLImageElement | null;
-  const title = document.getElementById('award-dialog-title');
-  const meta = document.getElementById('award-dialog-meta');
+  // Lightbox pro certifikáty a ocenění. Odkazy fungují i bez JS (obrázek v nové záložce);
+  // s JS se běžný klik otevře v modalu, Cmd/Ctrl/Shift-klik dál otevírá novou záložku.
+  const dialog = document.getElementById('lightbox') as HTMLDialogElement | null;
+  const frame = document.getElementById('lightbox-frame');
+  const img = document.getElementById('lightbox-img') as HTMLImageElement | null;
+  const title = document.getElementById('lightbox-title');
+  const meta = document.getElementById('lightbox-meta');
 
-  if (dialog && img && title && meta) {
-    document.querySelectorAll<HTMLButtonElement>('[data-award-src]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const { awardSrc = '', awardTitle = '', awardMeta = '' } = btn.dataset;
-        img.src = awardSrc;
-        img.alt = `Diplom: ${awardTitle}`;
-        title.textContent = awardTitle;
-        meta.textContent = awardMeta;
+  if (dialog && frame && img && title && meta) {
+    const reveal = () => img.classList.add('is-loaded');
+    img.addEventListener('load', reveal);
+    img.addEventListener('error', reveal);
+
+    document.querySelectorAll<HTMLAnchorElement>('[data-lightbox-src]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        const d = link.dataset;
+        const w = Number(d.lightboxWidth) || 3;
+        const h = Number(d.lightboxHeight) || 4;
+
+        // Skeleton: rámeček v poměru stran obrázku, max. 74 % výšky okna a celá šířka modalu.
+        frame.style.aspectRatio = `${w} / ${h}`;
+        frame.style.width = `min(100%, calc(74dvh * ${w / h}))`;
+        img.classList.remove('is-loaded');
+        img.width = w;
+        img.height = h;
+        img.alt = d.lightboxAlt ?? '';
+        img.src = d.lightboxSrc ?? '';
+        if (img.complete && img.naturalWidth > 0) reveal();
+
+        title.textContent = d.lightboxTitle ?? '';
+        meta.textContent = d.lightboxMeta ?? '';
         dialog.showModal();
       });
     });
 
-    dialog.querySelector('[data-award-close]')?.addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-lightbox-close]')?.addEventListener('click', () => dialog.close());
     // Klik mimo obsah (na zatmavené pozadí) modal zavře.
     dialog.addEventListener('click', (e) => {
       if (e.target === dialog) dialog.close();
     });
     dialog.addEventListener('close', () => {
       img.removeAttribute('src');
+      img.classList.remove('is-loaded');
     });
   }
 </script>

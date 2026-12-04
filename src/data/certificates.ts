@@ -16,6 +16,9 @@ import porotherm from '../assets/certificates/certifikat-porotherm-zdivo.jpg';
 export interface Certificate {
   /** Lokální sken (ImageMetadata), nebo URL obrázku ze Sanity CDN. */
   image: ImageMetadata | string;
+  /** Rozměry obrázku ze Sanity (lokální skeny je mají v ImageMetadata). */
+  width?: number;
+  height?: number;
   brand: string;
   title: string;
   year: string;
@@ -90,6 +93,8 @@ const defaults: Certificate[] = [
 
 interface RawCertificate {
   image: string;
+  width?: number;
+  height?: number;
   brand: string;
   title: string;
   year: string;
@@ -99,6 +104,8 @@ interface RawCertificate {
 const query = `*[_type == "certificate" && defined(image.asset)]
   | order(coalesce(order, 999) asc, year desc) {
   "image": image.asset->url,
+  "width": image.asset->metadata.dimensions.width,
+  "height": image.asset->metadata.dimensions.height,
   brand,
   title,
   year,

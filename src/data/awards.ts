@@ -16,6 +16,9 @@ export interface Award {
   description?: string;
   /** Diplom / plaketa: lokální obrázek (ImageMetadata), nebo URL ze Sanity CDN. */
   image?: ImageMetadata | string;
+  /** Rozměry obrázku ze Sanity (lokální obrázky je mají v ImageMetadata). */
+  width?: number;
+  height?: number;
 }
 
 const defaults: Award[] = [
@@ -47,12 +50,20 @@ const query = `*[_type == "award" && defined(title)]
   issuer,
   year,
   description,
-  "image": image.asset->url
+  "image": image.asset->url,
+  "width": image.asset->metadata.dimensions.width,
+  "height": image.asset->metadata.dimensions.height
 }`;
 
-const fromSanity = await sanityFetch<(Omit<Award, 'image'> & { image?: string | null })[]>(query);
+const fromSanity = await sanityFetch<(Omit<Award, 'image' | 'width' | 'height'> & { image?: string | null; width?: number | null; height?: number | null })[]>(query);
 
 export const awards: Award[] =
   fromSanity.length > 0
-    ? fromSanity.map((a) => ({ ...a, description: a.description ?? undefined, image: a.image ?? undefined }))
+    ? fromSanity.map((a) => ({
+        ...a,
+        description: a.description ?? undefined,
+        image: a.image ?? undefined,
+        width: a.width ?? undefined,
+        height: a.height ?? undefined,
+      }))
     : defaults;

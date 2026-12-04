@@ -21,6 +21,14 @@ const children: Service[] = (service.children ?? []).map((s) => getService(s));
 const related = projectsByCategory(service.category).slice(0, 3);
 const parent = service.parent ? getService(service.parent) : null;
 
+// Odkaz na /realizace s předvybraným filtrem hlavní služby (filtry jsou jen pro hlavní služby,
+// podstránky použijí rodiče). Jen pokud v kategorii nějaká realizace je — jinak výpis všech.
+const filterCategory = (parent ?? service).category;
+const projectsHref =
+  projectsByCategory(filterCategory).length > 0
+    ? `/realizace?kategorie=${encodeURIComponent(filterCategory)}`
+    : '/realizace';
+
 const faqJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -79,7 +87,7 @@ const breadcrumbJsonLd = {
     <p class="max-w-3xl text-h3 font-medium leading-snug">{service.lead}</p>
     <div class="mt-8 flex flex-wrap gap-4">
       <Button href="/poptavka" arrow>Nezávazná poptávka</Button>
-      <Button href="/realizace" variant="outline">Realizace</Button>
+      <Button href={projectsHref} variant="outline">Realizace</Button>
     </div>
   </section>
 
