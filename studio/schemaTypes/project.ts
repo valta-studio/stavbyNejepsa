@@ -1,3 +1,4 @@
+import {ImagesIcon} from '@sanity/icons/Images'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
 // Kategorie = `category` služeb v src/data/services.ts (filtr na /realizace, stránky služeb).
@@ -35,6 +36,7 @@ export const project = defineType({
   name: 'project',
   title: 'Realizace',
   type: 'document',
+  icon: ImagesIcon,
   fields: [
     defineField({
       name: 'title',

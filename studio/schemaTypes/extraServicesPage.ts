@@ -1,3 +1,4 @@
+import {WrenchIcon} from '@sanity/icons/Wrench'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
 // Singleton — obsah stránky /doplnkove-sluzby.
@@ -5,6 +6,7 @@ export const extraServicesPage = defineType({
   name: 'extraServicesPage',
   title: 'Doplňkové služby',
   type: 'document',
+  icon: WrenchIcon,
   fields: [
     defineField({
       name: 'intro',

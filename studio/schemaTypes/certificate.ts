@@ -1,9 +1,11 @@
+import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {defineField, defineType} from 'sanity'
 
 export const certificate = defineType({
   name: 'certificate',
   title: 'Certifikát',
   type: 'document',
+  icon: DocumentTextIcon,
   fields: [
     defineField({
       name: 'image',

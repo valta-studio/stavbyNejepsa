@@ -29,6 +29,7 @@ export default defineConfig({
               S.listItem()
                 .id(s.type)
                 .title(s.title)
+                .icon(schemaTypes.find((t) => t.name === s.type)?.icon)
                 .child(S.document().schemaType(s.type).documentId(s.type)),
             ),
           ]),

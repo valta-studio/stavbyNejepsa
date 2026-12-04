@@ -1,3 +1,4 @@
+import {HomeIcon} from '@sanity/icons/Home'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
 // Singleton — editovatelné sekce úvodní stránky.
@@ -5,6 +6,7 @@ export const homePage = defineType({
   name: 'homePage',
   title: 'Úvodní stránka',
   type: 'document',
+  icon: HomeIcon,
   fields: [
     defineField({
       name: 'whyUs',

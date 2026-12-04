@@ -18,6 +18,8 @@ export interface Project {
   description: string;
   /** URL fotky ze Sanity; bez ní se použije `project-<slug>` ze src/assets/photos */
   image: string | null;
+  /** Rozmazaný náhled hlavní fotky ze Sanity (base64) — pozadí hero, než se stáhne fotka */
+  imageLqip: string | null;
   /** Fáze výstavby; bez fotky se použije `gallery-<slug>-<pořadí>` ze src/assets/photos */
   stages: { title: string; image: string | null }[];
   body: RichTextBlock[];
@@ -62,6 +64,7 @@ const query = `*[_type == "project" && defined(slug.current)] | order(year desc,
   "scope": coalesce(scope, []),
   "technologies": coalesce(technologies, []),
   "image": image.asset->url,
+  "imageLqip": image.asset->metadata.lqip,
   "stages": coalesce(stages[]{title, "image": image.asset->url}, []),
   "body": coalesce(body[]{..., "src": asset->url}, [])
 }`;

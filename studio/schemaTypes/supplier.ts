@@ -1,9 +1,11 @@
+import {PackageIcon} from '@sanity/icons/Package'
 import {defineField, defineType} from 'sanity'
 
 export const supplier = defineType({
   name: 'supplier',
   title: 'Dodavatel',
   type: 'document',
+  icon: PackageIcon,
   fields: [
     defineField({
       name: 'name',

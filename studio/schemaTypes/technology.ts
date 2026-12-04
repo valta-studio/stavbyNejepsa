@@ -1,9 +1,11 @@
+import {CubeIcon} from '@sanity/icons/Cube'
 import {defineField, defineType} from 'sanity'
 
 export const technology = defineType({
   name: 'technology',
   title: 'Technologie',
   type: 'document',
+  icon: CubeIcon,
   fields: [
     defineField({
       name: 'name',

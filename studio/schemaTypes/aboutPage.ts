@@ -1,3 +1,4 @@
+import {UsersIcon} from '@sanity/icons/Users'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
 // Singleton — texty stránky /o-nas.
@@ -5,6 +6,7 @@ export const aboutPage = defineType({
   name: 'aboutPage',
   title: 'O nás',
   type: 'document',
+  icon: UsersIcon,
   fields: [
     defineField({
       name: 'heroTitle',

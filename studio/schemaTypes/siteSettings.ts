@@ -1,3 +1,4 @@
+import {EnvelopeIcon} from '@sanity/icons/Envelope'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
 // Singleton — kontaktní údaje firmy (stránka /kontakt, patička, CTA sekce).
@@ -5,6 +6,7 @@ export const siteSettings = defineType({
   name: 'siteSettings',
   title: 'Kontakty a firma',
   type: 'document',
+  icon: EnvelopeIcon,
   fields: [
     defineField({
       name: 'phone',

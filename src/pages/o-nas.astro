@@ -110,6 +110,7 @@ const awardItems = await Promise.all(
             rel="noopener"
             class="group block cursor-zoom-in"
             aria-haspopup="dialog"
+            data-lightbox-group="certifikaty"
             data-lightbox-src={cert.full.src}
             data-lightbox-width={cert.full.width}
             data-lightbox-height={cert.full.height}
@@ -228,6 +229,7 @@ const awardItems = await Promise.all(
                   rel="noopener"
                   class={`group cursor-zoom-in ${row}`}
                   aria-haspopup="dialog"
+                  data-lightbox-group="oceneni"
                   data-lightbox-src={a.full.src}
                   data-lightbox-width={a.full.width}
                   data-lightbox-height={a.full.height}
@@ -240,7 +242,7 @@ const awardItems = await Promise.all(
                     <img
                       src={a.thumb}
                       alt=""
-                      class="h-24 w-auto max-w-40 border border-grafit/10 bg-papir object-contain p-1.5 shadow-[4px_4px_0_0_var(--color-zluta)] transition-all duration-200 ease-out group-hover:translate-x-[4px] group-hover:translate-y-[4px] group-hover:shadow-[0_0_0_0_var(--color-zluta)]"
+                      class="h-24 w-auto max-w-40 border border-grafit/10 bg-papir object-contain p-1.5 transition-colors duration-200 group-hover:border-grafit/40"
                       loading="lazy"
                       decoding="async"
                     />
@@ -268,7 +270,10 @@ const awardItems = await Promise.all(
     <div class="flex max-h-[92dvh] flex-col">
       <div class="flex items-start justify-between gap-6 border-b border-grafit/10 py-4 pl-6 pr-3">
         <div>
-          <p id="lightbox-meta" class="text-xs font-semibold uppercase tracking-[0.15em] text-grafika"></p>
+          <p class="text-xs font-semibold uppercase tracking-[0.15em] text-grafika">
+            <span id="lightbox-meta"></span>
+            <span id="lightbox-count" class="ml-2 tabular-nums text-grafika/70"></span>
+          </p>
           <h2 id="lightbox-title" class="mt-1 text-lg font-bold"></h2>
         </div>
         <button
@@ -282,7 +287,27 @@ const awardItems = await Promise.all(
           </svg>
         </button>
       </div>
-      <div class="min-h-0 flex-1 overflow-auto bg-smrk p-4 sm:p-6">
+      <div id="lightbox-body" class="relative min-h-0 flex-1 overflow-auto bg-smrk p-4 sm:px-24 sm:py-6">
+        <button
+          type="button"
+          data-lightbox-prev
+          class="lightbox-arrow absolute top-1/2 left-2 sm:left-5 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center bg-papir/90 text-grafit transition-colors hover:bg-zluta focus-visible:bg-zluta sm:h-14 sm:w-14"
+          aria-label="Předchozí"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          data-lightbox-next
+          class="lightbox-arrow absolute top-1/2 right-2 sm:right-5 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center bg-papir/90 text-grafit transition-colors hover:bg-zluta focus-visible:bg-zluta sm:h-14 sm:w-14"
+          aria-label="Další"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
         <!-- Rámeček má poměr stran obrázku (nastaví skript) → skeleton drží tvar, než se diplom stáhne -->
         <div id="lightbox-frame" class="img-skeleton relative mx-auto overflow-hidden">
           <img id="lightbox-img" alt="" class="h-full w-full object-contain" />
@@ -333,40 +358,97 @@ const awardItems = await Promise.all(
 <script>
   // Lightbox pro certifikáty a ocenění. Odkazy fungují i bez JS (obrázek v nové záložce);
   // s JS se běžný klik otevře v modalu, Cmd/Ctrl/Shift-klik dál otevírá novou záložku.
+  // Šipkami (tlačítka, klávesy ←/→, swipe) se listuje v rámci sekce, ze které se modal otevřel.
   const dialog = document.getElementById('lightbox') as HTMLDialogElement | null;
+  const body = document.getElementById('lightbox-body');
   const frame = document.getElementById('lightbox-frame');
   const img = document.getElementById('lightbox-img') as HTMLImageElement | null;
   const title = document.getElementById('lightbox-title');
   const meta = document.getElementById('lightbox-meta');
+  const count = document.getElementById('lightbox-count');
+  const prevBtn = dialog?.querySelector<HTMLButtonElement>('[data-lightbox-prev]');
+  const nextBtn = dialog?.querySelector<HTMLButtonElement>('[data-lightbox-next]');
 
-  if (dialog && frame && img && title && meta) {
+  if (dialog && body && frame && img && title && meta && count && prevBtn && nextBtn) {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-lightbox-src]')];
+    let group: HTMLAnchorElement[] = [];
+    let index = 0;
+
     const reveal = () => img.classList.add('is-loaded');
     img.addEventListener('load', reveal);
     img.addEventListener('error', reveal);
 
-    document.querySelectorAll<HTMLAnchorElement>('[data-lightbox-src]').forEach((link) => {
+    // Sousední obrázky stáhnout dopředu, ať listování nečeká.
+    const preload = (i: number) => {
+      const src = group[(i + group.length) % group.length]?.dataset.lightboxSrc;
+      if (src) new Image().src = src;
+    };
+
+    function show(i: number) {
+      index = (i + group.length) % group.length;
+      const d = group[index].dataset;
+      const w = Number(d.lightboxWidth) || 3;
+      const h = Number(d.lightboxHeight) || 4;
+
+      // Skeleton: rámeček v poměru stran obrázku, max. 74 % výšky okna a celá šířka modalu.
+      frame!.style.aspectRatio = `${w} / ${h}`;
+      frame!.style.width = `min(100%, calc(74dvh * ${w / h}))`;
+      img!.classList.remove('is-loaded');
+      img!.width = w;
+      img!.height = h;
+      img!.alt = d.lightboxAlt ?? '';
+      img!.src = d.lightboxSrc ?? '';
+      if (img!.complete && img!.naturalWidth > 0) reveal();
+
+      title!.textContent = d.lightboxTitle ?? '';
+      meta!.textContent = d.lightboxMeta ?? '';
+      const multiple = group.length > 1;
+      count!.textContent = multiple ? `${index + 1} / ${group.length}` : '';
+      prevBtn!.hidden = !multiple;
+      nextBtn!.hidden = !multiple;
+      if (multiple) {
+        preload(index + 1);
+        preload(index - 1);
+      }
+    }
+
+    links.forEach((link) => {
       link.addEventListener('click', (e) => {
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
-        const d = link.dataset;
-        const w = Number(d.lightboxWidth) || 3;
-        const h = Number(d.lightboxHeight) || 4;
-
-        // Skeleton: rámeček v poměru stran obrázku, max. 74 % výšky okna a celá šířka modalu.
-        frame.style.aspectRatio = `${w} / ${h}`;
-        frame.style.width = `min(100%, calc(74dvh * ${w / h}))`;
-        img.classList.remove('is-loaded');
-        img.width = w;
-        img.height = h;
-        img.alt = d.lightboxAlt ?? '';
-        img.src = d.lightboxSrc ?? '';
-        if (img.complete && img.naturalWidth > 0) reveal();
-
-        title.textContent = d.lightboxTitle ?? '';
-        meta.textContent = d.lightboxMeta ?? '';
+        group = links.filter((l) => l.dataset.lightboxGroup === link.dataset.lightboxGroup);
+        show(group.indexOf(link));
         dialog.showModal();
       });
     });
+
+    prevBtn.addEventListener('click', () => show(index - 1));
+    nextBtn.addEventListener('click', () => show(index + 1));
+
+    dialog.addEventListener('keydown', (e) => {
+      if (group.length < 2) return;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        show(index - 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        show(index + 1);
+      }
+    });
+
+    // Swipe na mobilu: vodorovný tah přes 50 px (a víc do strany než nahoru/dolů).
+    let touchX = 0;
+    let touchY = 0;
+    body.addEventListener('touchstart', (e) => {
+      touchX = e.touches[0].clientX;
+      touchY = e.touches[0].clientY;
+    }, { passive: true });
+    body.addEventListener('touchend', (e) => {
+      if (group.length < 2) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      const dy = e.changedTouches[0].clientY - touchY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(index + (dx < 0 ? 1 : -1));
+    }, { passive: true });
 
     dialog.querySelector('[data-lightbox-close]')?.addEventListener('click', () => dialog.close());
     // Klik mimo obsah (na zatmavené pozadí) modal zavře.

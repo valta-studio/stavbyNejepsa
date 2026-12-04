@@ -1,9 +1,11 @@
+import {StarIcon} from '@sanity/icons/Star'
 import {defineField, defineType} from 'sanity'
 
 export const award = defineType({
   name: 'award',
   title: 'Ocenění',
   type: 'document',
+  icon: StarIcon,
   fields: [
     defineField({
       name: 'title',

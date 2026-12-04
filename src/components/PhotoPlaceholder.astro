@@ -2,7 +2,7 @@
 // Fotografie sekce: fotka ze Sanity (`src`) se renderuje přes Sanity CDN; jinak lokální
 // fotka (`name`) přes optimalizovaný <Image>; bez obojího zůstane placeholder.
 import { Image } from 'astro:assets';
-import { getPhoto } from '../lib/photos';
+import { getPhoto, getPhotoLqip } from '../lib/photos';
 
 interface Props {
   label?: string;
@@ -10,7 +10,8 @@ interface Props {
   fill?: boolean; // absolutně vyplní rodiče (fullscreen hero slidy)
   src?: string | null; // URL fotky ze Sanity — má přednost před `name`
   name?: string; // název souboru v src/assets/photos (bez přípony)
-  eager?: boolean; // LCP obrázek: eager + fetchpriority=high
+  eager?: boolean; // LCP obrázek: eager + fetchpriority=high, bez skeletonu a fade-inu
+  lqip?: string | null; // rozmazaný náhled ze Sanity (metadata.lqip) pro eager fotku ze Sanity
   sizes?: string; // skutečná šířka slotu v layoutu — řídí výběr kandidáta z widths
   class?: string;
 }
@@ -21,6 +22,7 @@ const {
   src,
   name,
   eager = false,
+  lqip,
   sizes = '100vw',
   class: className = '',
 } = Astro.props;
@@ -29,28 +31,39 @@ const photo = !src && name ? getPhoto(name) : undefined;
 const widths = [480, 800, 1344];
 const cdn = (w: number) => `${src}?w=${w}&fit=max&auto=format`;
 const sizing = fill ? 'absolute inset-0 h-full w-full' : `relative ${ratio} w-full`;
+
+// Hero (eager) fotky: žádný skeleton ani fade-in — fotka je vidět hned, jak ji prohlížeč má
+// (fade přes JS by ji schoval i z cache a světlý skeleton pod tmavým přechodem probliknul).
+// Pod ní je rozmazaný náhled ve stejných barvách, takže první vykreslení nebliká.
+const placeholderImg = eager ? (src ? lqip : name ? await getPhotoLqip(name) : undefined) : undefined;
+const wrapper = eager
+  ? `${sizing} overflow-hidden bg-grafit ${className}`
+  : `img-skeleton ${sizing} overflow-hidden ${className}`;
+const imgClass = eager ? 'relative h-full w-full object-cover' : 'h-full w-full object-cover';
 ---
 
 {
   src ? (
-    <div class={`img-skeleton ${sizing} overflow-hidden ${className}`}>
+    <div class={wrapper}>
+      {placeholderImg && <div class="absolute inset-0 scale-110 bg-cover bg-center blur-2xl" style={`background-image: url(${placeholderImg})`} aria-hidden="true" />}
       <img
         src={cdn(1344)}
         srcset={widths.map((w) => `${cdn(w)} ${w}w`).join(', ')}
         sizes={sizes}
         alt={label}
-        class="h-full w-full object-cover"
+        class={imgClass}
         loading={eager ? 'eager' : 'lazy'}
         fetchpriority={eager ? 'high' : undefined}
         decoding={eager ? undefined : 'async'}
       />
     </div>
   ) : photo ? (
-    <div class={`img-skeleton ${sizing} overflow-hidden ${className}`}>
+    <div class={wrapper}>
+      {placeholderImg && <div class="absolute inset-0 scale-110 bg-cover bg-center blur-2xl" style={`background-image: url(${placeholderImg})`} aria-hidden="true" />}
       <Image
         src={photo}
         alt={label}
-        class="h-full w-full object-cover"
+        class={imgClass}
         widths={widths}
         sizes={sizes}
         loading={eager ? 'eager' : 'lazy'}
