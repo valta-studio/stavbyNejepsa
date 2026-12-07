@@ -58,7 +58,7 @@ const latest = [...projects].sort((a, b) => b.year - a.year).slice(0, 4);
   <!-- Vybrané realizace přes celou obrazovku -->
   {
     slides.map((p, i) => (
-      <section id={`projekt-${i + 1}`} class="relative flex min-h-(--hero-h) flex-col justify-end">
+      <section id={`projekt-${i + 1}`} class:list={['relative flex min-h-(--hero-h) flex-col justify-end', i === 0 && 'hero-cover']}>
         <PhotoPlaceholder fill src={p.image} name={`project-${p.slug}`} label={`${p.title} — ${p.location}`} />
         <div class="absolute inset-0 bg-gradient-to-t from-grafit/80 via-transparent to-transparent" aria-hidden="true" />
 
@@ -200,6 +200,12 @@ const latest = [...projects].sort((a, b) => b.year - a.year).slice(0, 4);
       opacity: calc(0.2 + 0.8 * (1 - var(--hero-p, 0)) * (1 - var(--hero-p, 0)));
       will-change: transform, opacity;
     }
+    /* První realizace (opona přes hero) najíždí poloprůhledná a plnou opacity
+       dosáhne, až když hero úplně zakryje; fallback 1 = bez JS je neprůhledná */
+    .hero-cover {
+      opacity: calc(0.5 + 0.5 * var(--hero-p, 1));
+      will-change: opacity;
+    }
   }
 </style>
 
@@ -213,7 +219,8 @@ const latest = [...projects].sort((a, b) => b.year - a.year).slice(0, 4);
     const update = () => {
       ticking = false;
       const progress = Math.min(Math.max(window.scrollY / hero.offsetHeight, 0), 1);
-      hero.style.setProperty('--hero-p', progress.toFixed(4));
+      // Na <html>, ať průběh čte i opona (.hero-cover) mimo hero sekci
+      document.documentElement.style.setProperty('--hero-p', progress.toFixed(4));
     };
 
     const requestUpdate = () => {
